@@ -4,7 +4,7 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>SBNsGame — 游戏下载</title>
-  <link rel="icon" href="https://sb-game.vercel.app/N.png" />
+  <link rel="icon" href="https://gamecdn.sbrb.uno/N.png" />
   <style>
 /* SBNsGame for Windows —— 游戏分发软件
    配色来自 Apple-Style Palette（用户提供的配色表）：
@@ -120,8 +120,8 @@ input{font:inherit}
 
 .content{flex:1;overflow-y:auto;background:var(--white);position:relative}
 .view{display:none;max-width:1060px;margin:0 auto;padding:34px 40px 60px}
-.view.is-active{display:block;animation:view-in .16s ease-out both}
-@keyframes view-in{from{opacity:0}}
+.view.is-active{display:block;animation:view-in .12s ease-out both}
+@keyframes view-in{from{opacity:.35}}
 .page-head{display:flex;justify-content:space-between;align-items:flex-end;gap:20px;margin-bottom:24px;flex-wrap:wrap}
 .page-head h1{font-size:34px;letter-spacing:-.02em}
 .page-head p{color:var(--mid-gray);margin-top:5px;font-size:15px}
@@ -192,7 +192,7 @@ input{font:inherit}
 /* 详情 */
 .detail-head{display:grid;grid-template-columns:1.5fr 1fr;gap:28px;margin-top:22px;align-items:start}
 .gallery-main{border-radius:20px;overflow:hidden;border:1px solid var(--line);background:var(--light-gray);aspect-ratio:16/10}
-.gallery-main img{width:100%;height:100%;object-fit:cover;display:block;animation:view-in .25s ease-out both}
+.gallery-main img{width:100%;height:100%;object-fit:cover;display:block;}
 .gallery-thumbs{display:flex;gap:11px;margin-top:12px}
 .gallery-thumbs button{width:112px;aspect-ratio:16/10;border-radius:12px;overflow:hidden;
   border:2px solid transparent;padding:0;background:var(--light-gray)}
@@ -245,6 +245,17 @@ input{font:inherit}
 #updateDownloadBtn{margin-left:10px}
 #updateDownloadBtn[hidden]{display:none}
 
+
+/* 滚动条（macOS 悬浮风格） */
+*{scrollbar-width:thin;scrollbar-color:rgba(0,0,0,.28) transparent}
+::-webkit-scrollbar{width:10px;height:10px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:rgba(0,0,0,.22);border-radius:99px;
+  border:3px solid transparent;background-clip:padding-box}
+::-webkit-scrollbar-thumb:hover{background:rgba(0,0,0,.38);border:2px solid transparent;background-clip:padding-box}
+::-webkit-scrollbar-thumb:active{background:rgba(0,0,0,.5);border:2px solid transparent;background-clip:padding-box}
+::-webkit-scrollbar-corner{background:transparent}
+::-webkit-scrollbar-button{display:none;width:0;height:0}
 </style>
 </head>
 <body>
@@ -297,7 +308,7 @@ input{font:inherit}
         <section class="view" data-view="settings">
           <div class="page-head"><div><h1>检查更新</h1></div></div>
           <div class="card update-panel">
-            <img class="update-logo" src="https://sb-game.vercel.app/N.png" alt="SBNsGame" />
+            <img class="update-logo" src="https://gamecdn.sbrb.uno/N.png" alt="SBNsGame" />
             <h2>SBNsGame</h2>
             <p class="update-version">当前版本 <span id="launcherVersion">0.2</span></p>
             <p class="update-status" id="updateStatus">点击下方按钮检查界面是否有新版本。</p>
@@ -316,9 +327,9 @@ input{font:inherit}
 // 把下面的 API_URL 换成你的 GitHub raw 地址，启动器就能实时收到新游戏。
 // 例：https://raw.githubusercontent.com/你的用户名/你的仓库名/main/api/games.json
 const API_URL = 'https://raw.githubusercontent.com/sbrbstudio/gameapi/main/api/games.json';
-const LAUNCHER_VERSION = '0.2.1';
+const LAUNCHER_VERSION = '0.2.2';
 
-const SITE = 'https://sb-game.vercel.app/';
+const SITE = 'https://gamecdn.sbrb.uno/';
 let GAMES = [
   {
     id: 'a3',
@@ -334,8 +345,8 @@ let GAMES = [
     sizeMB: 210,
     platforms: ['安卓', '鸿蒙', 'PC'],
     sgni: 'sgni2ba2p0itia3',
-    cover: 'https://sb-game.vercel.app/a3.png',
-    shots: ['https://sb-game.vercel.app/a3j.png', 'https://sb-game.vercel.app/a3j2.png'],
+    cover: 'https://gamecdn.sbrb.uno/a3.png',
+    shots: ['https://gamecdn.sbrb.uno/a3j.png', 'https://gamecdn.sbrb.uno/a3j2.png'],
     desc: '结合前作的剧情，在第三代发布全新的更新与无与伦比的剧情。尽情期待吧，感谢各位玩家的游玩。',
     download: 'https://sbartdailystudio.itch.io/a3',
     downloadLabel: 'itch.io 下载（安卓 / 鸿蒙）',
@@ -356,8 +367,8 @@ let GAMES = [
     sizeMB: 171,
     platforms: ['安卓', '鸿蒙', 'PC'],
     sgni: 'sgni2ba2p0itia2',
-    cover: 'https://sb-game.vercel.app/banner1.jpg',
-    shots: ['https://sb-game.vercel.app/g2a.png', 'https://sb-game.vercel.app/g2b.png'],
+    cover: 'https://gamecdn.sbrb.uno/banner1.jpg',
+    shots: ['https://gamecdn.sbrb.uno/g2a.png', 'https://gamecdn.sbrb.uno/g2b.png'],
     desc: '我们发布了新的游戏——李锦重开记2，点击下载它！',
     download: 'https://sbartdailystudio.itch.io/a2',
     downloadLabel: 'itch.io 下载（安卓 / 鸿蒙）',
@@ -378,10 +389,10 @@ let GAMES = [
     sizeMB: 37,
     platforms: ['安卓', '鸿蒙', 'PC'],
     sgni: 'sgni1ra1p1145cdliipQX1nb0ubc',
-    cover: 'https://sb-game.vercel.app/banner.jpg',
+    cover: 'https://gamecdn.sbrb.uno/banner.jpg',
     shots: [
-      'https://sb-game.vercel.app/Screenshot_20240727_011513.jpg',
-      'https://sb-game.vercel.app/Screenshot_20240727_011527.jpg',
+      'https://gamecdn.sbrb.uno/Screenshot_20240727_011513.jpg',
+      'https://gamecdn.sbrb.uno/Screenshot_20240727_011527.jpg',
     ],
     desc: '系列第一作，李锦重开记的起点。',
     download: 'https://wwz.lanzouv.com/iipQX1nb0ubc',
@@ -463,7 +474,7 @@ function icon(name) {
     stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICON_PATHS[name]}</svg>`;
 }
 document.querySelector('#logoIcon').innerHTML =
-  '<img src="https://sb-game.vercel.app/N.png" alt="SBNsGame" />';
+  '<img src="https://gamecdn.sbrb.uno/N.png" alt="SBNsGame" />';
 document.querySelector('#searchIcon').innerHTML = icon('search');
 (function blackFavicon() {
   const img = new Image();
@@ -479,7 +490,7 @@ document.querySelector('#searchIcon').innerHTML = icon('search');
       if (link) link.href = c.toDataURL('image/png');
     } catch { /* 保持官网原图 */ }
   };
-  img.src = 'https://sb-game.vercel.app/N.png';
+  img.src = 'https://gamecdn.sbrb.uno/N.png';
 })();
 document.querySelectorAll('[data-icon]').forEach(el => { el.innerHTML = icon(el.dataset.icon); });
 
