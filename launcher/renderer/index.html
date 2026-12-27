@@ -256,6 +256,8 @@ input{font:inherit}
 ::-webkit-scrollbar-thumb:active{background:rgba(0,0,0,.5);border:2px solid transparent;background-clip:padding-box}
 ::-webkit-scrollbar-corner{background:transparent}
 ::-webkit-scrollbar-button{display:none;width:0;height:0}
+
+.update-dot{margin-left:auto;width:8px;height:8px;border-radius:50%;background:var(--red,#FF3B30);flex:none}
 </style>
 </head>
 <body>
@@ -275,7 +277,7 @@ input{font:inherit}
           <button class="nav-item is-active pressable" data-view="store"><span class="nav-icon" data-icon="store"></span>全部游戏</button>
           <button class="nav-item pressable" data-view="channels"><span class="nav-icon" data-icon="download"></span>下载渠道</button>
           <div class="side-label">其他</div>
-          <button class="nav-item pressable" data-view="settings"><span class="nav-icon" data-icon="sliders"></span>设置</button>
+          <button class="nav-item pressable" data-view="settings"><span class="nav-icon" data-icon="sliders"></span>设置<span class="update-dot" id="updateDot" hidden></span></button>
         </nav>
       </aside>
 
@@ -327,7 +329,7 @@ input{font:inherit}
 // 把下面的 API_URL 换成你的 GitHub raw 地址，启动器就能实时收到新游戏。
 // 例：https://raw.githubusercontent.com/你的用户名/你的仓库名/main/api/games.json
 const API_URL = 'https://raw.githubusercontent.com/sbrbstudio/gameapi/main/api/games.json';
-const LAUNCHER_VERSION = '0.2.2';
+const LAUNCHER_VERSION = '0.2.3';
 
 const SITE = 'https://gamecdn.sbrb.uno/';
 let GAMES = [
@@ -506,6 +508,7 @@ function showToast(text) {
 const navItems = [...document.querySelectorAll('.nav-item')];
 const views = [...document.querySelectorAll('.view')];
 function switchView(name) {
+  if (name === 'settings') document.querySelector('#updateDot').hidden = true;
   navItems.forEach(n => n.classList.toggle('is-active', n.dataset.view === name));
   views.forEach(v => v.classList.toggle('is-active', v.dataset.view === name));
   document.querySelector('.content').scrollTo({ top: 0 });
@@ -537,6 +540,7 @@ if (isElectronApp) {
   window.launcherAPI.onUpdateEvent(ev => {
     const dl = document.querySelector('#updateDownloadBtn');
     if (ev.type === 'available') {
+      document.querySelector('#updateDot').hidden = false;
       setUpdateStatus(`发现新版本 ${ev.version}，点击下载，下载完重启即可完成更新。`, true);
       dl.hidden = false;
       dl.disabled = false;
@@ -549,8 +553,7 @@ if (isElectronApp) {
       };
       resetCheckButton(); markChecked();
     } else if (ev.type === 'not-available') {
-      dl.hidden = true;
-      setUpdateStatus('✓ 已是最新版本', true);
+      if (!ev.silent) { dl.hidden = true; setUpdateStatus('✓ 已是最新版本', true); }
       resetCheckButton(); markChecked();
     } else if (ev.type === 'progress') {
       const dl2 = document.querySelector('#updateDownloadBtn');
@@ -563,7 +566,7 @@ if (isElectronApp) {
       dl.textContent = '立即重启更新';
       dl.onclick = () => window.launcherAPI.installUpdate();
     } else if (ev.type === 'error') {
-      setUpdateStatus('暂时连不上更新服务器，请稍后再试。');
+      if (!ev.silent) setUpdateStatus('暂时连不上更新服务器，请稍后再试。');
       resetCheckButton(); markChecked();
     }
   });
@@ -608,6 +611,14 @@ async function checkUpdate() {
   }
 }
 document.querySelector('#checkUpdateBtn').addEventListener('click', checkUpdate);
+// 本地预览演示：网址带 ?demo-update 时模拟「发现新版本」的提示样子
+if (location.search.includes('demo-update')) {
+  document.querySelector('#updateDot').hidden = false;
+  setUpdateStatus('发现新版本 0.2.3，点击下载，下载完重启即可完成更新。', true);
+  const dl = document.querySelector('#updateDownloadBtn');
+  dl.hidden = false; dl.textContent = '下载新版 0.2.3';
+}
+
 document.querySelector('#refreshBtn').addEventListener('click', () => {
   switchView('settings');
   checkUpdate();
