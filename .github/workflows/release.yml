@@ -22,27 +22,6 @@ jobs:
         with:
           node-version: 20
 
-      - name: Generate icon (black N)
-        shell: pwsh
-        run: |
-          pip install pillow --quiet
-          python -c "
-          from PIL import Image, ImageDraw
-          import os
-          os.makedirs('launcher/build', exist_ok=True)
-          S=1024
-          img=Image.new('RGBA',(S,S),(0,0,0,0))
-          d=ImageDraw.Draw(img)
-          x0,y0,x1,y1=212,212,812,812
-          w=150
-          d.rectangle([x0,y0,x0+w,y1],fill=(0,0,0,255))
-          d.rectangle([x1-w,y0,x1,y1],fill=(0,0,0,255))
-          d.polygon([(x0,y0),(x0+w,y0),(x1,y1),(x1-w,y1)],fill=(0,0,0,255))
-          img=img.resize((512,512),Image.LANCZOS)
-          img.save('launcher/build/icon.png')
-          img.save('launcher/build/icon.ico',sizes=[(16,16),(24,24),(32,32),(48,48),(64,64),(128,128),(256,256)])
-          "
-
       - name: Install dependencies
         working-directory: launcher
         run: npm install
