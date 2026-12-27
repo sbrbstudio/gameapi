@@ -1,0 +1,766 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>SBNsGame — 游戏下载</title>
+  <link rel="icon" href="https://sb-game.vercel.app/N.png" />
+  <style>
+/* SBNsGame for Windows —— 游戏分发软件
+   配色来自 Apple-Style Palette（用户提供的配色表）：
+   White 基础 / #E5E5EA 分隔与卡片 / #8E8E93 次要文字 / #3A3A3C 深灰
+   #1C1C1E 主文字 / #007AFF 主按钮 / #34C759 成功 / #FF9500 警告
+   #FF3B30 错误 / #FFCC00 提醒
+   原则：白色打底，颜色只出现在按钮、小图标和状态上，不大面积铺色。
+*/
+:root{
+  --spring:cubic-bezier(.32,.72,0,1);
+  --spring-bouncy:cubic-bezier(.34,1.56,.64,1);
+  --white:#ffffff;
+  --light-gray:#E5E5EA;
+  --mid-gray:#8E8E93;
+  --dark-gray-2:#3A3A3C;
+  --dark-gray:#1C1C1E;
+  --blue:#007AFF;
+  --green:#34C759;
+  --orange:#FF9500;
+  --red:#FF3B30;
+  --yellow:#FFCC00;
+  --bg:#F5F5F7;
+  --line:rgba(0,0,0,.08);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{
+  font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;
+  background:var(--light-gray);color:var(--dark-gray);
+  height:100vh;overflow:hidden;
+}
+button{font:inherit;border:0;background:none;color:inherit;cursor:pointer}
+input{font:inherit}
+.pressable{transition:transform .16s var(--spring),filter .16s,box-shadow .16s}
+.pressable:active{transform:translateY(1px) scale(.985)}
+
+/* ===== 窗口 ===== */
+.window{height:100vh;display:flex;flex-direction:column;background:var(--white)}
+
+/* 标题栏 */
+.titlebar{
+  height:56px;flex:0 0 auto;display:flex;align-items:center;gap:18px;padding:0 18px;
+  background:linear-gradient(180deg,rgba(255,255,255,.92),rgba(245,245,247,.86));
+  backdrop-filter:blur(20px) saturate(1.5);
+  border-bottom:1px solid var(--line);z-index:20;
+}
+.titlebar-title{font-weight:700;font-size:16px;display:flex;align-items:center;gap:9px}
+.app-icon{width:28px;height:28px;display:grid;place-items:center}
+.app-icon svg{width:21px;height:21px}
+.titlebar-search{flex:0 1 340px;margin:0 auto;background:rgba(0,0,0,.05);color:var(--mid-gray);
+  border-radius:9px;padding:7px 14px;font-size:14px;display:flex;align-items:center;justify-content:center;gap:7px}
+.titlebar-search svg{width:15px;height:15px}
+.titlebar-actions{display:flex;gap:10px;margin-left:auto}
+
+/* ===== 立体按钮：mac / Cloudflare 那种蓝白渐变 =====
+   关键三层：1) 上浅下深的渐变 2) 顶部内高光 3) 底部内阴影。
+   不要向外扩散的彩色光效，只留一道贴边的中性小阴影。
+   按下时按钮下沉 1px，就像真的被按进去。 */
+.btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:7px;
+  padding:9px 20px;border-radius:10px;font-weight:600;font-size:14px;white-space:nowrap;
+}
+.btn-primary{
+  color:#fff;border:1px solid #0058B8;
+  background:linear-gradient(180deg,#5EB1FF 0%,#2E93FF 42%,var(--blue) 58%,#0066D6 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(255,255,255,.6),
+    inset 0 -1px 0 rgba(0,0,0,.14),
+    0 1px 2px rgba(0,0,0,.14);
+  text-shadow:0 1px 1px rgba(0,0,0,.22);
+}
+.btn-primary:hover{filter:brightness(1.06)}
+.btn-primary:active{
+  background:linear-gradient(180deg,#2E93FF,var(--blue) 55%,#0058B8);
+  box-shadow:inset 0 2px 5px rgba(0,0,0,.22),inset 0 1px 0 rgba(255,255,255,.25);
+}
+.btn-secondary{
+  color:var(--dark-gray);border:1px solid #C7C7CC;
+  background:linear-gradient(180deg,#FFFFFF 0%,#F2F2F7 55%,var(--light-gray) 100%);
+  box-shadow:inset 0 1px 0 #fff,inset 0 -1px 0 rgba(0,0,0,.05),0 1px 3px rgba(0,0,0,.1);
+}
+.btn-secondary:hover{filter:brightness(1.015)}
+.btn-secondary:active{background:linear-gradient(180deg,var(--light-gray),#D8D8DE);
+  box-shadow:inset 0 2px 5px rgba(0,0,0,.12),0 1px 2px rgba(0,0,0,.08)}
+.btn-green{color:#fff;border:1px solid #248A3D;text-shadow:0 1px 1px rgba(0,0,0,.2);
+  background:linear-gradient(180deg,#63D98A,var(--green) 55%,#28A745);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.55),inset 0 -1px 0 rgba(0,0,0,.12),0 1px 2px rgba(0,0,0,.14)}
+.btn-red{color:#fff;border:1px solid #D70015;text-shadow:0 1px 1px rgba(0,0,0,.2);
+  background:linear-gradient(180deg,#FF6B61,var(--red) 55%,#E02B20);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.55),inset 0 -1px 0 rgba(0,0,0,.12),0 1px 2px rgba(0,0,0,.14)}
+.btn-small{padding:6px 14px;font-size:13px;border-radius:8px}
+.btn-large{padding:13px 34px;font-size:16px;border-radius:12px}
+.btn.full{width:100%}
+.btn:disabled{color:var(--mid-gray);cursor:default;filter:grayscale(.4);opacity:.65}
+.btn:disabled:active{transform:none}
+
+/* ===== 布局 ===== */
+.shell{flex:1;display:flex;min-height:0}
+.sidebar{
+  width:248px;flex:0 0 auto;padding:20px 14px;display:flex;flex-direction:column;gap:18px;
+  background:linear-gradient(180deg,#FAFAFC,#F0F0F4);
+  border-right:1px solid var(--line);
+}
+.dot{width:8px;height:8px;border-radius:50%;display:inline-block}
+.green-dot{background:var(--green)}
+.side-nav{display:flex;flex-direction:column;gap:3px}
+.side-label{font-size:12px;font-weight:700;color:var(--mid-gray);padding:12px 10px 5px;letter-spacing:.04em}
+.nav-item{display:flex;align-items:center;gap:11px;padding:9px 10px;border-radius:10px;
+  font-size:15px;font-weight:500;text-align:left;transition:background .2s}
+.nav-item:hover{background:rgba(0,0,0,.045)}
+.nav-item.is-active{color:var(--dark-gray);font-weight:600;background:var(--light-gray)}
+.nav-icon{width:24px;height:24px;display:grid;place-items:center;color:var(--dark-gray);flex:0 0 auto}
+.nav-icon svg{width:20px;height:20px}
+
+.content{flex:1;overflow-y:auto;background:var(--white);position:relative}
+.view{display:none;max-width:1060px;margin:0 auto;padding:34px 40px 60px}
+.view.is-active{display:block;animation:view-in .45s var(--spring) both}
+@keyframes view-in{from{opacity:0;transform:translateY(14px)}}
+.page-head{display:flex;justify-content:space-between;align-items:flex-end;gap:20px;margin-bottom:24px;flex-wrap:wrap}
+.page-head h1{font-size:34px;letter-spacing:-.02em}
+.page-head p{color:var(--mid-gray);margin-top:5px;font-size:15px}
+
+.card{background:var(--white);border:1px solid var(--line);border-radius:20px;
+  box-shadow:0 1px 3px rgba(0,0,0,.05)}
+
+/* 分段控件 */
+.segmented{position:relative;display:grid;grid-template-columns:repeat(3,1fr);
+  background:var(--light-gray);border-radius:11px;padding:3px;min-width:280px}
+.segmented button{position:relative;z-index:1;padding:7px 16px;border-radius:8px;
+  font-weight:600;font-size:14px;color:var(--dark-gray-2);transition:color .25s}
+.segmented button.is-active{color:var(--dark-gray)}
+.seg-thumb{position:absolute;top:3px;left:3px;width:calc((100% - 6px)/3);height:calc(100% - 6px);
+  border-radius:8px;background:linear-gradient(180deg,#fff,#F2F2F7);
+  box-shadow:inset 0 1px 0 #fff,0 1px 3px rgba(0,0,0,.14);transition:transform .42s var(--spring-bouncy)}
+
+
+.badge{font-size:12px;font-weight:700;padding:5px 11px;border-radius:99px}
+.badge-green{color:#248A3D;background:rgba(52,199,89,.14)}
+.badge-orange{color:#B25E00;background:rgba(255,149,0,.15)}
+
+.toast{position:fixed;z-index:50;top:72px;left:50%;transform:translate(-50%,-16px) scale(.95);
+  background:rgba(28,28,30,.9);color:#fff;padding:11px 20px;border-radius:99px;
+  font-weight:600;font-size:14px;opacity:0;pointer-events:none;transition:.42s var(--spring-bouncy);
+  box-shadow:0 4px 14px rgba(0,0,0,.2);white-space:nowrap}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+
+/* ===== 游戏分发 ===== */
+.titlebar-search input{border:0;outline:0;background:transparent;font:inherit;color:var(--dark-gray);width:130px}
+.titlebar-search input::placeholder{color:var(--mid-gray)}
+.nav-item.is-active .empty-note{color:var(--mid-gray);text-align:center;padding:44px 0;font-size:15px}
+.badge-blue{color:#0058B8;background:rgba(0,122,255,.12)}
+.badge-gray{color:var(--dark-gray-2);background:var(--light-gray)}
+
+/* 主推游戏 */
+.hero{display:grid;grid-template-columns:1fr 1.15fr;border:1px solid var(--line);border-radius:24px;
+  overflow:hidden;background:var(--white);margin-bottom:34px;animation:view-in .55s var(--spring) both}
+.hero-text{padding:38px 36px;display:flex;flex-direction:column;justify-content:center;gap:13px}
+.hero-eyebrow{display:flex;gap:8px;align-items:center}
+.hero h1{font-size:40px;letter-spacing:-.025em;line-height:1.12}
+.hero .alt{font-size:17px;color:var(--mid-gray);font-weight:600}
+.hero p{color:var(--dark-gray-2);line-height:1.65;font-size:15px}
+.hero-meta{display:flex;gap:8px;flex-wrap:wrap}
+.tag{font-size:12px;font-weight:600;color:var(--dark-gray-2);background:var(--bg);
+  border:1px solid var(--line);border-radius:99px;padding:4px 11px}
+.hero-actions{display:flex;gap:11px;margin-top:8px;flex-wrap:wrap}
+.hero-img{min-height:340px;background:var(--light-gray)}
+.hero-img img{width:100%;height:100%;object-fit:cover;display:block}
+
+/* 游戏卡片 */
+.game-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:22px}
+.game-card{border:1px solid var(--line);border-radius:20px;overflow:hidden;background:var(--white);
+  display:flex;flex-direction:column;cursor:pointer;animation:view-in .55s var(--spring) both;
+  transition:transform .25s var(--spring),border-color .25s}
+.game-card:hover{transform:translateY(-3px);border-color:#C7C7CC}
+.game-cover{aspect-ratio:16/10;background:var(--light-gray);overflow:hidden}
+.game-cover img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .5s var(--spring)}
+.game-card:hover .game-cover img{transform:scale(1.04)}
+.game-body{padding:18px;display:flex;flex-direction:column;gap:9px;flex:1}
+.game-body h3{font-size:19px;letter-spacing:-.01em}
+.game-body .sub{color:var(--mid-gray);font-size:13px}
+.game-tags{display:flex;gap:7px;flex-wrap:wrap}
+.game-foot{margin-top:auto;padding-top:8px;display:flex;align-items:center;gap:10px}
+.price{font-weight:800;font-size:16px;margin-right:auto}
+.price small{display:block;font-weight:500;color:var(--mid-gray);font-size:12px}
+
+/* 详情 */
+.detail-head{display:grid;grid-template-columns:1.5fr 1fr;gap:28px;margin-top:22px;align-items:start}
+.gallery-main{border-radius:20px;overflow:hidden;border:1px solid var(--line);background:var(--light-gray);aspect-ratio:16/10}
+.gallery-main img{width:100%;height:100%;object-fit:cover;display:block;animation:view-in .4s var(--spring) both}
+.gallery-thumbs{display:flex;gap:11px;margin-top:12px}
+.gallery-thumbs button{width:112px;aspect-ratio:16/10;border-radius:12px;overflow:hidden;
+  border:2px solid transparent;padding:0;background:var(--light-gray)}
+.gallery-thumbs button.is-active{border-color:var(--dark-gray)}
+.gallery-thumbs img{width:100%;height:100%;object-fit:cover;display:block}
+.detail-info h1{font-size:36px;letter-spacing:-.025em;line-height:1.15;margin:10px 0 4px}
+.detail-info .alt{color:var(--mid-gray);font-weight:600;margin-bottom:14px}
+.detail-info>p{color:var(--dark-gray-2);line-height:1.7;font-size:15px;margin-bottom:18px}
+.info-table{border:1px solid var(--line);border-radius:16px;overflow:hidden;margin-bottom:18px}
+.info-row{display:flex;justify-content:space-between;gap:16px;padding:12px 16px;font-size:14px;border-bottom:1px solid var(--line)}
+.info-row:last-child{border-bottom:0}
+.info-row span{color:var(--mid-gray)}
+.info-row b{font-weight:600;text-align:right;word-break:break-all}
+.detail-actions{display:flex;gap:11px;flex-wrap:wrap}
+.detail-note{color:var(--mid-gray);font-size:13px;margin-top:12px;line-height:1.6}
+
+/* 游戏库 / 下载列表 */
+.library-list,.download-list{display:flex;flex-direction:column;gap:14px}
+.lib-row{display:flex;align-items:center;gap:18px;padding:16px 20px}
+.lib-thumb{width:104px;aspect-ratio:16/10;border-radius:12px;overflow:hidden;background:var(--light-gray);flex:0 0 auto}
+.lib-thumb img{width:100%;height:100%;object-fit:cover;display:block}
+.lib-main{flex:1;min-width:0}
+.lib-main h3{font-size:18px}
+.lib-main p{color:var(--mid-gray);font-size:13px;margin-top:4px}
+.lib-actions{display:flex;gap:10px;align-items:center}
+
+@media(max-width:980px){
+  .sidebar{width:76px;padding:18px 10px}
+    .nav-item{justify-content:center}
+      .hero,.detail-head{grid-template-columns:1fr}
+  .game-grid{grid-template-columns:1fr 1fr}
+    .titlebar-search{display:none}
+  .view{padding:26px 20px 50px}
+}
+
+.app-icon img{width:100%;height:100%;object-fit:contain;display:block;filter:invert(1)}
+
+/* 检查更新 */
+.update-panel{max-width:520px;margin:8px auto;text-align:center;padding:48px 36px 40px}
+.update-logo{width:64px;height:64px;object-fit:contain;filter:invert(1);margin-bottom:16px}
+.update-panel h2{font-size:28px;letter-spacing:-.02em}
+.update-version{color:var(--mid-gray);margin:7px 0 22px}
+.update-status{color:var(--dark-gray-2);margin-bottom:22px;min-height:22px}
+.update-status.done{color:#248A3D;font-weight:700}
+.update-checked{color:var(--mid-gray);font-size:13px;margin-top:16px;min-height:18px}
+.spinner{width:15px;height:15px;border-radius:50%;border:2px solid rgba(255,255,255,.45);
+  border-top-color:#fff;animation:spin .7s linear infinite;display:inline-block}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+#updateDownloadBtn{margin-left:10px}
+#updateDownloadBtn[hidden]{display:none}
+
+</style>
+</head>
+<body>
+  <div class="window">
+    <header class="titlebar">
+      <div class="titlebar-title"><span class="app-icon" id="logoIcon"></span>SBNsGame</div>
+      <label class="titlebar-search"><span id="searchIcon"></span><input id="searchInput" placeholder="搜索游戏" /></label>
+      <div class="titlebar-actions">
+        <button class="btn btn-primary btn-small pressable" id="refreshBtn">检查更新</button>
+      </div>
+    </header>
+
+    <div class="shell">
+      <aside class="sidebar">
+        <nav class="side-nav" id="sideNav">
+          <div class="side-label">游戏</div>
+          <button class="nav-item is-active pressable" data-view="store"><span class="nav-icon" data-icon="store"></span>全部游戏</button>
+          <button class="nav-item pressable" data-view="channels"><span class="nav-icon" data-icon="download"></span>下载渠道</button>
+          <div class="side-label">其他</div>
+          <button class="nav-item pressable" data-view="settings"><span class="nav-icon" data-icon="sliders"></span>设置</button>
+        </nav>
+      </aside>
+
+      <main class="content">
+        <section class="view is-active" data-view="store">
+          <div id="hero"></div>
+          <div class="page-head">
+            <div><h1>全部游戏</h1><p>SB日报工作室出品 · 免费下载 · 无需账号</p></div>
+            <div class="segmented" id="segmented">
+              <span class="seg-thumb"></span>
+              <button class="is-active" data-filter="all">全部</button>
+              <button data-filter="released">已发布</button>
+              <button data-filter="dev">开发中</button>
+            </div>
+          </div>
+          <div class="game-grid" id="gameGrid"></div>
+          <p class="empty-note" id="storeEmpty" hidden>没有找到这个游戏。</p>
+        </section>
+
+        <section class="view" data-view="detail">
+          <button class="btn btn-secondary btn-small pressable" id="backBtn">← 返回全部游戏</button>
+          <div id="detail"></div>
+        </section>
+
+        <section class="view" data-view="channels">
+          <div class="page-head"><div><h1>下载渠道</h1><p>每款游戏的下载入口都在这里，点开直接去下载。</p></div></div>
+          <div class="library-list" id="channelList"></div>
+        </section>
+
+        <section class="view" data-view="settings">
+          <div class="page-head"><div><h1>检查更新</h1></div></div>
+          <div class="card update-panel">
+            <img class="update-logo" src="https://sb-game.vercel.app/N.png" alt="SBNsGame" />
+            <h2>SBNsGame</h2>
+            <p class="update-version">当前版本 <span id="launcherVersion">0.2</span></p>
+            <p class="update-status" id="updateStatus">点击下方按钮检查界面是否有新版本。</p>
+            <button class="btn btn-primary btn-large pressable" id="checkUpdateBtn">检查更新</button>
+            <button class="btn btn-green btn-large pressable" id="updateDownloadBtn" hidden>下载新版</button>
+            <p class="update-checked" id="updateChecked"></p>
+          </div>
+        </section>
+      </main>
+    </div>
+    <div class="toast" id="toast">已完成</div>
+  </div>
+  <script>
+// SBNsGame —— 游戏下载渠道软件
+// 游戏信息从 API 读取：把 api/games.json 推到 GitHub 后，
+// 把下面的 API_URL 换成你的 GitHub raw 地址，启动器就能实时收到新游戏。
+// 例：https://raw.githubusercontent.com/你的用户名/你的仓库名/main/api/games.json
+const API_URL = 'https://raw.githubusercontent.com/sbrbstudio/gameapi/main/api/games.json';
+const LAUNCHER_VERSION = '0.2';
+
+const SITE = 'https://sb-game.vercel.app/';
+let GAMES = [
+  {
+    id: 'a3',
+    title: '高龙fuck李锦3',
+    alt: '李锦重开记3',
+    version: '3.0-beta',
+    status: 'dev',
+    statusText: '开发中',
+    genre: '视觉小说',
+    engine: "Ren'Py",
+    year: '2024',
+    size: '200+ MB',
+    sizeMB: 210,
+    platforms: ['安卓', '鸿蒙', 'PC'],
+    sgni: 'sgni2ba2p0itia3',
+    cover: 'https://sb-game.vercel.app/a3.png',
+    shots: ['https://sb-game.vercel.app/a3j.png', 'https://sb-game.vercel.app/a3j2.png'],
+    desc: '结合前作的剧情，在第三代发布全新的更新与无与伦比的剧情。尽情期待吧，感谢各位玩家的游玩。',
+    download: 'https://sbartdailystudio.itch.io/a3',
+    downloadLabel: 'itch.io 下载（安卓 / 鸿蒙）',
+    note: 'PC 文件请借阅 U 盘。',
+    channel: 'itch.io',
+  },
+  {
+    id: 'a2',
+    title: '高龙fuck李锦2',
+    alt: '李锦重开记2',
+    version: '2.0-release',
+    status: 'released',
+    statusText: '已发布',
+    genre: '视觉小说',
+    engine: "Ren'Py",
+    year: '2024',
+    size: '171 MB',
+    sizeMB: 171,
+    platforms: ['安卓', '鸿蒙', 'PC'],
+    sgni: 'sgni2ba2p0itia2',
+    cover: 'https://sb-game.vercel.app/banner1.jpg',
+    shots: ['https://sb-game.vercel.app/g2a.png', 'https://sb-game.vercel.app/g2b.png'],
+    desc: '我们发布了新的游戏——李锦重开记2，点击下载它！',
+    download: 'https://sbartdailystudio.itch.io/a2',
+    downloadLabel: 'itch.io 下载（安卓 / 鸿蒙）',
+    note: '',
+    channel: 'itch.io',
+  },
+  {
+    id: 'a1',
+    title: '高龙fuck李锦1',
+    alt: '李锦重开记1',
+    version: '1.0-release',
+    status: 'released',
+    statusText: '已发布',
+    genre: '视觉小说',
+    engine: "Ren'Py",
+    year: '2023',
+    size: '37 MB',
+    sizeMB: 37,
+    platforms: ['安卓', '鸿蒙', 'PC'],
+    sgni: 'sgni1ra1p1145cdliipQX1nb0ubc',
+    cover: 'https://sb-game.vercel.app/banner.jpg',
+    shots: [
+      'https://sb-game.vercel.app/Screenshot_20240727_011513.jpg',
+      'https://sb-game.vercel.app/Screenshot_20240727_011527.jpg',
+    ],
+    desc: '系列第一作，李锦重开记的起点。',
+    download: 'https://wwz.lanzouv.com/iipQX1nb0ubc',
+    downloadLabel: '蓝奏云下载（安卓 / 鸿蒙）',
+    note: '蓝奏云访问密码：1145',
+    channel: '蓝奏云',
+    password: '1145',
+  },
+];
+
+// 把 API 数据 / 内置数据统一成界面用的格式
+function normalizeGame(g) {
+  const channels = (Array.isArray(g.channels) && g.channels.length)
+    ? g.channels
+    : [{ name: g.channel || '下载', label: g.downloadLabel || '下载游戏',
+         url: g.download || '', password: g.password || '' }];
+  return {
+    ...g,
+    alt: g.alt || g.subtitle || '',
+    desc: g.desc || g.description || '',
+    shots: g.shots || g.screenshots || [],
+    platforms: g.platforms || [],
+    channels,
+    channel: channels[0].name || '下载',
+    download: channels[0].url || '',
+    password: channels[0].password || '',
+    featured: !!g.featured,
+  };
+}
+GAMES = GAMES.map(normalizeGame);
+
+const esc = s => String(s ?? '').replace(/[&<>"']/g,
+  c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const safeUrl = u => /^https?:\/\//i.test(u || '') ? esc(u) : '';
+
+// 从 API 拉取数据（游戏信息 + 启动器版本都在同一个文件里）
+async function fetchApi() {
+  const base = new URLSearchParams(location.search).get('api') || API_URL || './api/games.json';
+  const sep = base.includes('?') ? '&' : '?';
+  const res = await fetch(`${base}${sep}t=${Date.now()}`, { cache: 'no-store' });
+  if (!res.ok) throw new Error(`HTTP ${res.status}`);
+  return res.json();
+}
+
+// 游戏 API 静默监测：后台定时拉取，内容变了才刷新界面，不弹任何提示
+let lastGamesSignature = '';
+let syncingGames = false;
+let lastSyncAt = 0;
+async function syncGamesSilently() {
+  if (syncingGames) return;
+  syncingGames = true;
+  lastSyncAt = Date.now();
+  try {
+    const data = await fetchApi();
+    if (!Array.isArray(data.games) || !data.games.length) return;
+    const signature = JSON.stringify(data.games);
+    if (signature === lastGamesSignature) return;
+    lastGamesSignature = signature;
+    GAMES = data.games.map(normalizeGame).filter(g => g.id && g.title);
+    renderHero(); renderStore(); renderChannels();
+    const detailActive = document.querySelector('[data-view="detail"]').classList.contains('active');
+    if (detailActive && currentGameId) {
+      const g = GAMES.find(x => x.id === currentGameId);
+      if (g) renderDetail(g); else switchView('store');
+    }
+  } catch { /* 静默失败，继续显示现有数据，下个周期再试 */ }
+  finally { syncingGames = false; }
+}
+
+// 纯黑线条图标，无背景（Muse 桌面端风格）；logo 用官网的 N
+const ICON_PATHS = {
+  search: '<circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.3-4.3"/>',
+  store: '<path d="M4.5 8.5 6 4h12l1.5 4.5"/><path d="M4 8.5h16V20a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1z"/><path d="M9.5 21v-6h5v6"/>',
+  download: '<path d="M12 4v11"/><path d="m6.5 10.5 5.5 5.5 5.5-5.5"/><path d="M4.5 20h15"/>',
+  sliders: '<path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2.2"/><circle cx="9" cy="17" r="2.2"/>',
+};
+function icon(name) {
+  return `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
+    stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICON_PATHS[name]}</svg>`;
+}
+document.querySelector('#logoIcon').innerHTML =
+  '<img src="https://sb-game.vercel.app/N.png" alt="SBNsGame" />';
+document.querySelector('#searchIcon').innerHTML = icon('search');
+(function blackFavicon() {
+  const img = new Image();
+  img.crossOrigin = 'anonymous';
+  img.onload = () => {
+    try {
+      const c = document.createElement('canvas');
+      c.width = c.height = 128;
+      const ctx = c.getContext('2d');
+      ctx.filter = 'invert(1)';
+      ctx.drawImage(img, 0, 0, 128, 128);
+      const link = document.querySelector('link[rel="icon"]');
+      if (link) link.href = c.toDataURL('image/png');
+    } catch { /* 保持官网原图 */ }
+  };
+  img.src = 'https://sb-game.vercel.app/N.png';
+})();
+document.querySelectorAll('[data-icon]').forEach(el => { el.innerHTML = icon(el.dataset.icon); });
+
+const toast = document.querySelector('#toast');
+let toastTimer;
+function showToast(text) {
+  toast.textContent = text;
+  toast.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => toast.classList.remove('show'), 2100);
+}
+
+const navItems = [...document.querySelectorAll('.nav-item')];
+const views = [...document.querySelectorAll('.view')];
+function switchView(name) {
+  navItems.forEach(n => n.classList.toggle('is-active', n.dataset.view === name));
+  views.forEach(v => v.classList.toggle('is-active', v.dataset.view === name));
+  document.querySelector('.content').scrollTo({ top: 0 });
+}
+navItems.forEach(item => item.addEventListener('click', () => switchView(item.dataset.view)));
+document.querySelector('#backBtn').addEventListener('click', () => switchView('store'));
+
+let checkingUpdate = false;
+const isElectronApp = !!(window.launcherAPI && window.launcherAPI.isElectron);
+
+function setUpdateStatus(text, done) {
+  const status = document.querySelector('#updateStatus');
+  status.textContent = text;
+  status.className = 'update-status' + (done ? ' done' : '');
+}
+function markChecked() {
+  const now = new Date();
+  document.querySelector('#updateChecked').textContent =
+    `上次检查：${now.getHours().toString().padStart(2, '0')}:${now.getMinutes().toString().padStart(2, '0')}`;
+}
+function resetCheckButton() {
+  checkingUpdate = false;
+  const btn = document.querySelector('#checkUpdateBtn');
+  btn.disabled = false;
+  btn.textContent = '检查更新';
+}
+
+if (isElectronApp) {
+  window.launcherAPI.onUpdateEvent(ev => {
+    const dl = document.querySelector('#updateDownloadBtn');
+    if (ev.type === 'available') {
+      setUpdateStatus(`发现新版本 ${ev.version}，点击下载，下载完重启即可完成更新。`, true);
+      dl.hidden = false;
+      dl.disabled = false;
+      dl.textContent = `下载新版 ${ev.version}`;
+      dl.onclick = async () => {
+        dl.disabled = true;
+        dl.textContent = '正在下载… 0%';
+        const r = await window.launcherAPI.downloadUpdate();
+        if (!r.ok) { setUpdateStatus('下载失败，请稍后再试。'); dl.disabled = false; dl.textContent = '重新下载'; }
+      };
+      resetCheckButton(); markChecked();
+    } else if (ev.type === 'not-available') {
+      dl.hidden = true;
+      setUpdateStatus('✓ 已是最新版本', true);
+      resetCheckButton(); markChecked();
+    } else if (ev.type === 'progress') {
+      const dl2 = document.querySelector('#updateDownloadBtn');
+      dl2.textContent = `正在下载… ${ev.percent}%`;
+      setUpdateStatus(`正在下载新版本… ${ev.percent}%`);
+    } else if (ev.type === 'downloaded') {
+      setUpdateStatus(`新版本 ${ev.version} 已下载完成，重启启动器即可完成更新。`, true);
+      dl.hidden = false;
+      dl.disabled = false;
+      dl.textContent = '立即重启更新';
+      dl.onclick = () => window.launcherAPI.installUpdate();
+    } else if (ev.type === 'error') {
+      setUpdateStatus('暂时连不上更新服务器，请稍后再试。');
+      resetCheckButton(); markChecked();
+    }
+  });
+}
+
+async function checkUpdate() {
+  if (checkingUpdate) return;
+  checkingUpdate = true;
+  const btn = document.querySelector('#checkUpdateBtn');
+  btn.disabled = true;
+  btn.innerHTML = '<span class="spinner"></span>正在检查…';
+  setUpdateStatus('正在检查界面是否有新版本…');
+
+  if (isElectronApp) {
+    const r = await window.launcherAPI.checkForUpdate();
+    if (!r.ok) {
+      setUpdateStatus('暂时连不上更新服务器，请稍后再试。');
+      resetCheckButton(); markChecked();
+    }
+    return; // 结果通过 onUpdateEvent 回来
+  }
+
+  try {
+    const data = await fetchApi();
+    const latest = data.launcher && data.launcher.latestVersion;
+    if (latest && latest.localeCompare(LAUNCHER_VERSION, undefined, { numeric: true }) > 0) {
+      setUpdateStatus(`发现新版本 ${latest}${data.launcher.notes ? '：' + data.launcher.notes : ''}`, true);
+      const dl = document.querySelector('#updateDownloadBtn');
+      if (data.launcher.downloadUrl) {
+        dl.hidden = false;
+        dl.textContent = `下载新版 ${latest}`;
+        dl.onclick = () => window.open(data.launcher.downloadUrl, '_blank');
+      }
+    } else {
+      document.querySelector('#updateDownloadBtn').hidden = true;
+      setUpdateStatus('✓ 已是最新版本', true);
+    }
+  } catch {
+    setUpdateStatus('暂时连不上更新服务器，请稍后再试。');
+  } finally {
+    resetCheckButton(); markChecked();
+  }
+}
+document.querySelector('#checkUpdateBtn').addEventListener('click', checkUpdate);
+document.querySelector('#refreshBtn').addEventListener('click', () => {
+  switchView('settings');
+  checkUpdate();
+});
+
+let filter = 'all';
+let query = '';
+const statusBadge = g =>
+  `<span class="badge ${g.status === 'dev' ? 'badge-orange' : 'badge-green'}">${esc(g.statusText)}</span>`;
+const tags = g =>
+  `<span class="tag">${esc(g.genre)}</span><span class="tag">${esc(g.engine)}</span>` +
+  g.platforms.map(p => `<span class="tag">${esc(p)}</span>`).join('');
+
+function renderHero() {
+  const g = GAMES.find(x => x.featured) || GAMES[0];
+  if (!g) return;
+  document.querySelector('#hero').innerHTML = `
+    <div class="hero">
+      <div class="hero-text">
+        <div class="hero-eyebrow"><span class="badge badge-blue">最新作</span>${statusBadge(g)}</div>
+        <div><h1>${esc(g.title)}</h1><div class="alt">${esc(g.alt)} · ${esc(g.version)}</div></div>
+        <p>${esc(g.desc)}</p>
+        <div class="hero-meta">${tags(g)}<span class="tag">${esc(g.size)}</span></div>
+        <div class="hero-actions">
+          <button class="btn btn-primary btn-large pressable" data-act="external" data-id="${g.id}">下载游戏</button>
+          <button class="btn btn-secondary btn-large pressable" data-act="detail" data-id="${g.id}">查看详情</button>
+        </div>
+      </div>
+      <div class="hero-img"><img src="${safeUrl(g.shots[0])}" alt="${esc(g.title)} 截图" /></div>
+    </div>`;
+}
+
+function renderStore() {
+  const list = GAMES.filter(g =>
+    (filter === 'all' || g.status === filter) &&
+    (g.title.includes(query) || g.alt.includes(query)));
+  document.querySelector('#gameGrid').innerHTML = list.map((g, i) => `
+    <article class="game-card" data-act="detail" data-id="${g.id}" style="animation-delay:${i * 0.06}s">
+      <div class="game-cover"><img src="${safeUrl(g.cover)}" alt="${esc(g.title)} 封面" loading="lazy" /></div>
+      <div class="game-body">
+        <div><h3>${esc(g.title)}</h3><div class="sub">${esc(g.alt)} · ${esc(g.version)} · ${esc(g.year)}</div></div>
+        <div class="game-tags">${statusBadge(g)}<span class="tag">${esc(g.genre)}</span><span class="tag">${esc(g.platforms.join(' / '))}</span></div>
+        <div class="game-foot">
+          <div class="price">免费<small>${esc(g.size)} · ${esc(g.channel)}</small></div>
+          <button class="btn btn-primary pressable" data-act="external" data-id="${g.id}">下载</button>
+        </div>
+      </div>
+    </article>`).join('');
+  document.querySelector('#storeEmpty').hidden = list.length > 0;
+}
+
+let currentGameId = null;
+function renderDetail(g) {
+  currentGameId = g.id;
+  const gallery = [g.cover, ...g.shots];
+  document.querySelector('#detail').innerHTML = `
+    <div class="detail-head">
+      <div>
+        <div class="gallery-main"><img id="galleryMain" src="${safeUrl(gallery[0])}" alt="${esc(g.title)}" /></div>
+        <div class="gallery-thumbs">
+          ${gallery.map((src, i) => `
+            <button class="${i === 0 ? 'is-active' : ''}" data-shot="${src}">
+              <img src="${safeUrl(src)}" alt="截图 ${i + 1}" loading="lazy" /></button>`).join('')}
+        </div>
+      </div>
+      <div class="detail-info">
+        <div class="hero-eyebrow">${statusBadge(g)}<span class="badge badge-blue">免费</span></div>
+        <h1>${esc(g.title)}</h1>
+        <div class="alt">${esc(g.alt)}</div>
+        <p>${esc(g.desc)}</p>
+        <div class="info-table">
+          <div class="info-row"><span>版本</span><b>${esc(g.version)}</b></div>
+          <div class="info-row"><span>开发商</span><b>SB日报工作室</b></div>
+          <div class="info-row"><span>类型 / 引擎</span><b>${esc(g.genre)} · ${esc(g.engine)}</b></div>
+          <div class="info-row"><span>支持平台</span><b>${esc(g.platforms.join('、'))}</b></div>
+          <div class="info-row"><span>大小</span><b>${esc(g.size)}</b></div>
+          <div class="info-row"><span>下载渠道</span><b>${esc(g.channel)}</b></div>
+          <div class="info-row"><span>SGNI</span><b>${esc(g.sgni)}</b></div>
+        </div>
+        <div class="detail-actions">
+          ${g.channels.map((c, i) => `
+            <button class="btn ${i === 0 ? 'btn-primary' : 'btn-secondary'} btn-large pressable"
+              data-act="external" data-id="${esc(g.id)}" data-channel="${i}">${esc(c.label || c.name + ' 下载')}</button>
+            ${c.password ? `<button class="btn btn-secondary btn-large pressable"
+              data-act="copy-password" data-id="${esc(g.id)}" data-channel="${i}">复制密码 ${esc(c.password)}</button>` : ''}
+          `).join('')}
+          <button class="btn btn-secondary btn-large pressable" data-act="copy" data-id="${esc(g.id)}">复制下载链接</button>
+        </div>
+        ${g.note ? `<p class="detail-note">${esc(g.note)}</p>` : ''}
+      </div>
+    </div>`;
+  document.querySelectorAll('[data-shot]').forEach(btn =>
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('[data-shot]').forEach(b => b.classList.toggle('is-active', b === btn));
+      const main = document.querySelector('#galleryMain');
+      main.src = btn.dataset.shot;
+      main.style.animation = 'none'; void main.offsetWidth; main.style.animation = '';
+    }));
+}
+
+function renderChannels() {
+  document.querySelector('#channelList').innerHTML = GAMES.map(g => `
+    <div class="card lib-row">
+      <div class="lib-thumb"><img src="${safeUrl(g.cover)}" alt="${esc(g.title)}" /></div>
+      <div class="lib-main">
+        <h3>${esc(g.title)}</h3>
+        <p>${esc(g.alt)} · ${esc(g.version)} · ${esc(g.size)} · ${esc(g.platforms.join(' / '))}${g.note ? ' · ' + g.note : ''}</p>
+      </div>
+      <div class="lib-actions">
+        <button class="btn btn-secondary pressable" data-act="detail" data-id="${esc(g.id)}">详情</button>
+        ${g.channels.map((c, i) => `
+          <button class="btn btn-primary pressable" data-act="external" data-id="${esc(g.id)}" data-channel="${i}">${esc(c.name)} 下载</button>`).join('')}
+      </div>
+    </div>`).join('');
+}
+
+async function copyText(text, okText) {
+  try { await navigator.clipboard.writeText(text); showToast(okText); }
+  catch { showToast(text); }
+}
+
+document.addEventListener('click', e => {
+  const el = e.target.closest('[data-act]');
+  if (!el) return;
+  const g = GAMES.find(x => x.id === el.dataset.id);
+  if (el.dataset.act === 'detail') { renderDetail(g); switchView('detail'); }
+  else if (el.dataset.act === 'external') { e.stopPropagation(); const c = g.channels[Number(el.dataset.channel || 0)]; if (c && c.url) window.open(c.url, '_blank'); }
+  else if (el.dataset.act === 'copy') copyText(g.download, '下载链接已复制');
+  else if (el.dataset.act === 'copy-password') { const c = g.channels[Number(el.dataset.channel || 0)]; copyText(c.password, '访问密码已复制'); }
+});
+
+const segButtons = [...document.querySelectorAll('#segmented button')];
+const segThumb = document.querySelector('.seg-thumb');
+segButtons.forEach((btn, i) => btn.addEventListener('click', () => {
+  segButtons.forEach(b => b.classList.toggle('is-active', b === btn));
+  segThumb.style.transform = `translateX(${i * 100}%)`;
+  filter = btn.dataset.filter;
+  renderStore();
+}));
+document.querySelector('#searchInput').addEventListener('input', e => {
+  query = e.target.value.trim();
+  if (query) switchView('store');
+  renderStore();
+});
+
+renderHero();
+renderStore();
+renderChannels();
+if (isElectronApp) {
+  window.launcherAPI.getVersion().then(v => {
+    document.querySelector('#launcherVersion').textContent = v;
+  });
+} else {
+  document.querySelector('#launcherVersion').textContent = LAUNCHER_VERSION;
+}
+syncGamesSilently();
+setInterval(syncGamesSilently, 60000);
+document.addEventListener('visibilitychange', () => {
+  if (!document.hidden && Date.now() - lastSyncAt > 15000) syncGamesSilently();
+});
+window.addEventListener('focus', () => {
+  if (Date.now() - lastSyncAt > 15000) syncGamesSilently();
+});
+
+</script>
+</body>
+</html>
