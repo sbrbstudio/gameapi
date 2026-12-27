@@ -10,8 +10,10 @@ let win = null;
 autoUpdater.autoDownload = false;
 autoUpdater.autoInstallOnAppQuit = true;
 
+let silentCheck = false; // 启动时的静默检查：没新版/出错都不打扰用户
 function sendUpdateEvent(payload) {
-  if (win && !win.isDestroyed()) win.webContents.send('update:event', payload);
+  if (win && !win.isDestroyed())
+    win.webContents.send('update:event', { ...payload, silent: silentCheck });
 }
 
 autoUpdater.on('checking-for-update', () => sendUpdateEvent({ type: 'checking' }));
@@ -57,7 +59,16 @@ function createWindow() {
   });
 }
 
-app.whenReady().then(createWindow);
+app.whenReady().then(() => {
+  createWindow();
+  // 启动 3 秒后静默检查一次更新，有新版才在界面里提示
+  if (app.isPackaged) {
+    setTimeout(() => {
+      silentCheck = true;
+      autoUpdater.checkForUpdates().catch(() => {});
+    }, 3000);
+  }
+});
 app.on('window-all-closed', () => app.quit());
 app.on('activate', () => {
   if (BrowserWindow.getAllWindows().length === 0) createWindow();
@@ -65,6 +76,7 @@ app.on('activate', () => {
 
 ipcMain.handle('app:version', () => app.getVersion());
 ipcMain.handle('update:check', async () => {
+  silentCheck = false;
   if (!app.isPackaged) return { ok: false, reason: 'dev' };
   try {
     await autoUpdater.checkForUpdates();
