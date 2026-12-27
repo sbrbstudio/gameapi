@@ -1,0 +1,117 @@
+{
+  "schemaVersion": 1,
+  "updatedAt": "2026-12-27",
+  "launcher": {
+    "name": "SBNsGame",
+    "latestVersion": "0.2",
+    "downloadUrl": "",
+    "notes": ""
+  },
+  "games": [
+    {
+      "id": "a3",
+      "title": "高龙fuck李锦3",
+      "subtitle": "李锦重开记3",
+      "version": "3.0-beta",
+      "status": "dev",
+      "statusText": "开发中",
+      "genre": "视觉小说",
+      "engine": "Ren'Py",
+      "developer": "SB日报工作室",
+      "year": "2024",
+      "size": "200+ MB",
+      "platforms": [
+        "安卓",
+        "鸿蒙",
+        "PC"
+      ],
+      "sgni": "sgni2ba2p0itia3",
+      "cover": "https://sb-game.vercel.app/a3.png",
+      "screenshots": [
+        "https://sb-game.vercel.app/a3j.png",
+        "https://sb-game.vercel.app/a3j2.png"
+      ],
+      "description": "结合前作的剧情，在第三代发布全新的更新与无与伦比的剧情。尽情期待吧，感谢各位玩家的游玩。",
+      "featured": true,
+      "channels": [
+        {
+          "name": "itch.io",
+          "label": "itch.io 下载（安卓 / 鸿蒙）",
+          "url": "https://sbartdailystudio.itch.io/a3",
+          "password": ""
+        }
+      ],
+      "note": "PC 文件请借阅 U 盘。"
+    },
+    {
+      "id": "a2",
+      "title": "高龙fuck李锦2",
+      "subtitle": "李锦重开记2",
+      "version": "2.0-release",
+      "status": "released",
+      "statusText": "已发布",
+      "genre": "视觉小说",
+      "engine": "Ren'Py",
+      "developer": "SB日报工作室",
+      "year": "2024",
+      "size": "171 MB",
+      "platforms": [
+        "安卓",
+        "鸿蒙",
+        "PC"
+      ],
+      "sgni": "sgni2ba2p0itia2",
+      "cover": "https://sb-game.vercel.app/banner1.jpg",
+      "screenshots": [
+        "https://sb-game.vercel.app/g2a.png",
+        "https://sb-game.vercel.app/g2b.png"
+      ],
+      "description": "我们发布了新的游戏——李锦重开记2，点击下载它！",
+      "featured": false,
+      "channels": [
+        {
+          "name": "itch.io",
+          "label": "itch.io 下载（安卓 / 鸿蒙）",
+          "url": "https://sbartdailystudio.itch.io/a2",
+          "password": ""
+        }
+      ],
+      "note": ""
+    },
+    {
+      "id": "a1",
+      "title": "高龙fuck李锦1",
+      "subtitle": "李锦重开记1",
+      "version": "1.0-release",
+      "status": "released",
+      "statusText": "已发布",
+      "genre": "视觉小说",
+      "engine": "Ren'Py",
+      "developer": "SB日报工作室",
+      "year": "2023",
+      "size": "37 MB",
+      "platforms": [
+        "安卓",
+        "鸿蒙",
+        "PC"
+      ],
+      "sgni": "sgni1ra1p1145cdliipQX1nb0ubc",
+      "cover": "https://sb-game.vercel.app/banner.jpg",
+      "screenshots": [
+        "https://sb-game.vercel.app/Screenshot_20240727_011513.jpg",
+        "https://sb-game.vercel.app/Screenshot_20240727_011527.jpg"
+      ],
+      "description": "系列第一作，李锦重开记的起点。",
+      "featured": false,
+      "channels": [
+        {
+          "name": "蓝奏云",
+          "label": "蓝奏云下载（安卓 / 鸿蒙）",
+          "url": "https://wwz.lanzouv.com/iipQX1nb0ubc",
+          "password": "1145"
+        }
+      ],
+      "note": "蓝奏云访问密码：1145"
+    }
+  ]
+}
