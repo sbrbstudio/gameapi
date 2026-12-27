@@ -1,0 +1,57 @@
+{
+  "author": "SB日报工作室",
+  "build": {
+    "appId": "com.sbrbstudio.sbngame",
+    "files": [
+      "main.js",
+      "preload.js",
+      "renderer/**",
+      "build/icon.png"
+    ],
+    "nsis": {
+      "allowToChangeInstallationDirectory": false,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "oneClick": true,
+      "perMachine": false,
+      "shortcutName": "SBNsGame"
+    },
+    "productName": "SBNsGame",
+    "publish": [
+      {
+        "owner": "sbrbstudio",
+        "provider": "github",
+        "repo": "gameapi",
+        "releaseType": "release"
+      }
+    ],
+    "win": {
+      "artifactName": "SBNsGame-Setup-${version}.exe",
+      "icon": "build/icon.ico",
+      "target": [
+        {
+          "arch": [
+            "x64"
+          ],
+          "target": "nsis"
+        }
+      ]
+    }
+  },
+  "dependencies": {
+    "electron-updater": "^6.3.9"
+  },
+  "description": "SBNsGame 游戏下载渠道软件",
+  "devDependencies": {
+    "electron": "^33.2.1",
+    "electron-builder": "^25.1.8"
+  },
+  "main": "main.js",
+  "name": "sbngame-launcher",
+  "scripts": {
+    "dist": "electron-builder --win nsis --publish never",
+    "release": "electron-builder --win nsis --publish always",
+    "start": "electron ."
+  },
+  "version": "0.2.0"
+}
